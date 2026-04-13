@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vi Smitter Ikke</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6A0DAD">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="./logo.png" class="brand-logo" alt="Vi Smitter Ikke logo">
+    <div class="brand-text">
+      <h1>Vi Smitter Ikke</h1>
+      <p>Klub app</p>
+    </div>
+  </div>
+  <button id="installBtn" class="ghost hidden">Installér app</button>
+</header>
+
+<nav class="tabs">
+  <button data-view="dashboard" class="active">Forside</button>
+  <button data-view="members">Medlemmer</button>
+  <button data-view="schedule">Træningstider</button>
+  <button data-view="attendance">Fremmøde</button>
+  <button data-view="points">Point</button>
+  <button data-view="messages">Beskeder</button>
+  <button data-view="calendar">Kalender</button>
+  <button data-view="tips">Tips</button>
+  <button data-view="exercise">Øvelser</button>
+  <button data-view="leaderboard">Leaderboard</button>
+</nav>
+
+<main>
+  <section id="dashboardView" class="view">
+    <div class="hero card">
+      <div>
+        <div class="hero-badge">VSI</div>
+        <h2>Professionel klub-app</h2>
+        <p>Medlemmer, træning, fremmøde, point, beskeder, kalender, sundhedstips og leaderboard samlet ét sted.</p>
+        <div class="hero-actions">
+          <button onclick="showView('members')">Åbn medlemmer</button>
+          <button class="secondary" onclick="showView('leaderboard')">Se leaderboard</button>
+        </div>
+      </div>
+      <img src="./logo.png" class="hero-logo" alt="Vi Smitter Ikke logo">
+    </div>
+
+    <div class="stats">
+      <div class="stat card"><h3>Medlemmer</h3><p id="statMembers">0</p></div>
+      <div class="stat card"><h3>Træningstider</h3><p id="statTraining">0</p></div>
+      <div class="stat card"><h3>Mødt i dag</h3><p id="statAttendanceToday">0</p></div>
+      <div class="stat card"><h3>Seneste besked</h3><p id="statLatestMessage">Ingen</p></div>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h3>Kommende aktiviteter</h3><ul id="dashboardEvents" class="list"></ul></div>
+      <div class="card"><h3>Top samlet</h3><ul id="dashboardPoints" class="list"></ul></div>
+      <div class="card"><h3>Næste træning</h3><ul id="dashboardTraining" class="list"></ul></div>
+    </div>
+  </section>
+
+  <section id="membersView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Medlemmer / Spillere</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="memberForm" class="grid-form">
+        <input id="memberName" placeholder="Navn" required>
+        <input id="memberRole" placeholder="Rolle / hold">
+        <input id="memberPhone" placeholder="Telefon / kontakt">
+        <button type="submit">Tilføj medlem</button>
+      </form>
+      <input id="memberSearch" class="search" placeholder="Søg medlem">
+      <table><thead><tr><th>Navn</th><th>Rolle</th><th>Kontakt</th><th>Handling</th></tr></thead><tbody id="membersTable"></tbody></table>
+    </div>
+  </section>
+
+  <section id="scheduleView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Træningstider</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="trainingForm" class="grid-form">
+        <input id="trainingTitle" placeholder="Titel" required>
+        <input id="trainingDay" placeholder="Dag" required>
+        <input id="trainingTime" placeholder="Tid" required>
+        <input id="trainingPlace" placeholder="Sted">
+        <button type="submit">Tilføj træningstid</button>
+      </form>
+      <table><thead><tr><th>Titel</th><th>Dag</th><th>Tid</th><th>Sted</th><th>Handling</th></tr></thead><tbody id="trainingTable"></tbody></table>
+    </div>
+  </section>
+
+  <section id="attendanceView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Fremmøde</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="attendanceForm" class="grid-form">
+        <input id="attendanceDate" type="date" required>
+        <select id="attendanceMember" required></select>
+        <select id="attendanceStatus">
+          <option value="Mødt">Mødt</option>
+          <option value="Afbud">Afbud</option>
+          <option value="Udeblevet">Udeblevet</option>
+        </select>
+        <button type="submit">Registrér</button>
+      </form>
+      <table><thead><tr><th>Dato</th><th>Navn</th><th>Status</th><th>Handling</th></tr></thead><tbody id="attendanceTable"></tbody></table>
+    </div>
+  </section>
+
+  <section id="pointsView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Point</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="pointsForm" class="grid-form">
+        <select id="pointsMember" required></select>
+        <input id="pointsValue" type="number" step="1" value="1" required>
+        <input id="pointsReason" placeholder="Årsag">
+        <button type="submit">Tilføj point</button>
+      </form>
+      <table><thead><tr><th>Navn</th><th>Point</th><th>Seneste årsag</th></tr></thead><tbody id="pointsTable"></tbody></table>
+    </div>
+  </section>
+
+  <section id="messagesView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Beskeder</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="messageForm" class="grid-form">
+        <input id="messageTitle" placeholder="Overskrift" required>
+        <input id="messageBody" placeholder="Skriv en kort besked" required>
+        <button type="submit">Gem besked</button>
+      </form>
+      <ul id="messagesList" class="list"></ul>
+    </div>
+  </section>
+
+  <section id="calendarView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Kalender</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <form id="eventForm" class="grid-form">
+        <input id="eventTitle" placeholder="Aktivitet" required>
+        <input id="eventDate" type="date" required>
+        <input id="eventTime" placeholder="Tid">
+        <input id="eventPlace" placeholder="Sted">
+        <button type="submit">Tilføj aktivitet</button>
+      </form>
+      <table><thead><tr><th>Dato</th><th>Tid</th><th>Titel</th><th>Sted</th><th>Handling</th></tr></thead><tbody id="eventsTable"></tbody></table>
+      <div class="actions">
+        <button id="exportJson">Eksportér backup</button>
+        <button id="importBtn" class="secondary">Importér backup</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden">
+      </div>
+    </div>
+  </section>
+
+  <section id="tipsView" class="view hidden">
+    <div class="card prose">
+      <div class="section-head"><h2>Tips – Kost & sundhed</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <h3>Drikkevarer der giver mavefedt</h3>
+      <ul><li>Sodavand</li><li>Juice</li><li>Energidrikke</li><li>Sukret kaffe</li><li>Alkohol</li><li>Sukrede “sunde” drikke</li></ul>
+      <p><strong>Flydende kalorier er en stor årsag til mavefedt.</strong></p>
+      <h3>Mad der giver mavefedt</h3>
+      <ul><li>Hvidt brød</li><li>Pasta</li><li>Kager og slik</li><li>Morgenmadsprodukter</li><li>Fastfood</li><li>Chips og snacks</li><li>Færdigretter</li><li>Store mængder ris, kartofler, nudler</li><li>Meget ost, smør, fedt kød</li></ul>
+      <h3>Hvad du skal spise i stedet</h3>
+      <ul><li>Vand</li><li>Mineralvand</li><li>Usødet te</li><li>Sort kaffe</li><li>Broccoli</li><li>Spinat</li><li>Kål</li><li>Peberfrugt</li><li>Æg</li><li>Fisk</li><li>Kylling</li><li>Bønner</li><li>Olivenolie</li><li>Nødder</li><li>Avocado</li><li>Frø</li><li>Bær</li><li>Søde kartofler</li><li>Fuldkorn i små mængder</li></ul>
+      <h3>Hvorfor mindre mavefedt er godt</h3>
+      <ul><li>Bedre helbred</li><li>Mere energi</li><li>Bedre sportspræstation</li><li>Mindre sygdomsrisiko</li></ul>
+    </div>
+  </section>
+
+  <section id="exerciseView" class="view hidden">
+    <div class="card prose">
+      <div class="section-head"><h2>Træning – Daglige øvelser</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <h3>Grundprincip</h3>
+      <ul><li>10–20 min dagligt er nok</li><li>Brug egen kropsvægt</li><li>Hold tempoet oppe</li></ul>
+      <h3>Øvelser</h3>
+      <ul><li>March / jog på stedet – 2–5 min</li><li>Squats – 10–15</li><li>Step frem og tilbage – 2–3 min</li><li>Planke – 15–30 sek</li><li>Arm-cirkler – 1–2 min</li></ul>
+      <h3>Daglig rutine</h3>
+      <ol><li>March – 2 min</li><li>Squats – 10–15</li><li>Step – 2 min</li><li>Planke – 20 sek</li><li>Arm-cirkler – 1 min</li></ol>
+      <p><strong>Gentag 2–3 gange.</strong></p>
+    </div>
+  </section>
+
+  <section id="leaderboardView" class="view hidden">
+    <div class="card">
+      <div class="section-head"><h2>Leaderboard</h2><img src="./logo.png" class="section-logo" alt=""></div>
+      <div class="grid2">
+        <div class="mini-card">
+          <h3>Top point</h3>
+          <table><thead><tr><th>#</th><th>Navn</th><th>Point</th></tr></thead><tbody id="leaderPointsTable"></tbody></table>
+        </div>
+        <div class="mini-card">
+          <h3>Top fremmøde</h3>
+          <table><thead><tr><th>#</th><th>Navn</th><th>Mødt</th></tr></thead><tbody id="leaderAttendanceTable"></tbody></table>
+        </div>
+      </div>
+      <div class="mini-card full">
+        <h3>Samlet rangliste</h3>
+        <p class="muted">Samlet score = point + antal gange registreret som “Mødt”.</p>
+        <table><thead><tr><th>#</th><th>Navn</th><th>Point</th><th>Fremmøde</th><th>Samlet score</th></tr></thead><tbody id="leaderCombinedTable"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
